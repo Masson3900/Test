@@ -21,7 +21,7 @@ Copy-Item .env.example backend\.env
 Copy-Item .env.example frontend\.env
 ```
 
-`backend/.env` (используется бэкендом):
+Пример `backend/.env` (используется бэкендом):
 
 ```
 APP_HOST=127.0.0.1
@@ -37,7 +37,7 @@ ACCESS_TOKEN_EXPIRE_MINUTES=60
 REFRESH_TOKEN_EXPIRE_MINUTES=10080
 ```
 
-`frontend/.env`:
+Пример `frontend/.env`:
 
 ```
 VITE_API_URL=http://127.0.0.1:8000/api
@@ -75,18 +75,11 @@ pip install -r requirements.txt
 alembic upgrade head
 ```
 
-### Сидирование ролей и админа
+### Наполнение данными БД
 
 ```powershell
-python -m app.seed.roles
-python -m app.seed.admin
+python seed_data.py
 ```
-
-После этого появится пользователь:
-
-- **username**: `admin`
-- **password**: `admin123`
-- **role**: `administrator`
 
 ### Запуск сервера
 
@@ -110,14 +103,6 @@ npm run dev
 
 По умолчанию Vite поднимает dev-сервер на `http://localhost:5173`. API-запросы идут на `VITE_API_URL`.
 
-### Сборка production-билда
-
-```powershell
-npm run build
-npm run preview
-```
-
----
 
 ## 5. Аутентификация и роли
 
@@ -133,16 +118,6 @@ npm run preview
 
 ---
 
-## 6. Полезные команды
-
-| Действие                          | Команда                                              |
-|-----------------------------------|------------------------------------------------------|
-| Создать новую миграцию            | `alembic revision --autogenerate -m "msg"`           |
-| Откатить последнюю миграцию       | `alembic downgrade -1`                               |
-| Запустить тесты бэкенда (если есть) | `pytest`                                           |
-| Линтинг фронтенда                 | `npm run lint`                                       |
-
----
 
 ## Структура проекта
 
