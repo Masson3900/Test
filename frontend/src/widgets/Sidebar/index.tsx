@@ -18,6 +18,7 @@ export function Sidebar({ open, role }: { open: boolean; role: string | null }) 
       sx={{
         width: open ? 260 : 0,
         flexShrink: 0,
+        transition: "width 0.3s ease",
         "& .MuiDrawer-paper": {
           width: open ? 260 : 0,
           overflowX: "hidden",
@@ -25,6 +26,7 @@ export function Sidebar({ open, role }: { open: boolean; role: string | null }) 
           mt: 8,
           backgroundColor: "#017827",
           borderRight: "none",
+          transition: "width 0.3s ease",
         },
       }}
     >

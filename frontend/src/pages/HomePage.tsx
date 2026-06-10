@@ -263,7 +263,7 @@ export default function HomePage() {
       
       <Box sx={{ display: "flex", gap: 2, mb: 2, alignItems: "center", flexWrap: "wrap" }}>
         <Box sx={{ flex: 1, minWidth: 200 }}>
-          <ProductFilters value={q} onChange={setQ} label="Поиск по товарам" />
+          <ProductFilters value={q} onChange={setQ} label="Поиск товаров" />
         </Box>
         <Box sx={{ minWidth: 250 }}>
           <Button
@@ -290,14 +290,19 @@ export default function HomePage() {
             onClose={() => setFilterAnchorEl(null)}
             anchorOrigin={{
               vertical: 'bottom',
-              horizontal: 'right',
+              horizontal: 'left',
             }}
             transformOrigin={{
               vertical: 'top',
-              horizontal: 'right',
+              horizontal: 'left',
+            }}
+            slotProps={{
+              paper: {
+                sx: { width: filterAnchorEl ? filterAnchorEl.clientWidth : undefined },
+              },
             }}
           >
-            <Box sx={{ p: 2, minWidth: 300, maxHeight: 400, overflow: "auto" }}>
+            <Box sx={{ p: 2, maxHeight: 400, overflow: "auto" }}>
               <Typography sx={{ mb: 1, fontWeight: 600 }}>Выберите категории:</Typography>
               <FormGroup>
                 {categories.map((cat) => (

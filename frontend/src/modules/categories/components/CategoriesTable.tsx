@@ -92,7 +92,7 @@ export function CategoriesTable({ items, onRefresh, onEdit, onDelete, highlightI
               Дата обновления
             </TableSortLabel>
           </TableCell>
-          <TableCell>Действия</TableCell>
+          <TableCell sx={{ pl: 4 }}>Действия</TableCell>
         </TableRow>
       </TableHead>
       <TableBody>

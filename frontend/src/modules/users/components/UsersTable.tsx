@@ -90,7 +90,7 @@ export function UsersTable({ users, onRefresh, onEdit, onDelete, onToggleBlock }
               Статус
             </TableSortLabel>
           </TableCell>
-          <TableCell>Действия</TableCell>
+          <TableCell sx={{ pl: 4 }}>Действия</TableCell>
         </TableRow>
       </TableHead>
       <TableBody>
@@ -114,6 +114,7 @@ export function UsersTable({ users, onRefresh, onEdit, onDelete, onToggleBlock }
                 onClick={() => onToggleBlock(u)}
                 sx={{
                   ml: 1,
+                  fontWeight: 700,
                   borderColor: u.is_blocked ? "#00ad37" : "#d32f2f",
                   color: u.is_blocked ? "#00ad37" : "#d32f2f",
                   backgroundColor: "#fff",

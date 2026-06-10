@@ -39,7 +39,11 @@ api.interceptors.response.use(
     const duration = performance.now() - startTime;
     logger.error("API Error", `${error.config?.method?.toUpperCase()} ${error.config?.url} - ${duration.toFixed(2)}ms - ${error.message}`);
     
-    if (error.response?.status === 401) {
+    const requestUrl: string = error.config?.url || "";
+    const isAuthEndpoint = requestUrl.includes("/auth/login") || requestUrl.includes("/auth/refresh");
+    const isSilentEndpoint = requestUrl.includes("/exchange-rates/");
+
+    if (error.response?.status === 401 && !isAuthEndpoint) {
       if (refreshPromise) {
         try {
           const newToken = await refreshPromise;
@@ -90,7 +94,7 @@ api.interceptors.response.use(
       }
     }
 
-    if (error.response?.status >= 400) {
+    if (error.response?.status >= 400 && !isAuthEndpoint && !isSilentEndpoint) {
       const errorMessage = error.response?.data?.detail || error.message || "An error occurred";
       showToast(errorMessage, "error");
     }

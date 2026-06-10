@@ -6,7 +6,7 @@ Full-stack приложение: **FastAPI + SQLAlchemy + Alembic** на бэк�
 
 ## Требования
 
-- **Python** ≥ 3.11
+- **Python** ≥ 3.12
 - **Node.js** ≥ 18
 - **PostgreSQL** ≥ 14
 
@@ -114,7 +114,15 @@ npm run dev
 |----|------------------|------------------------------------------------|
 | 1  | `ordinary_user`  | `/home`, CRUD товаров                          |
 | 2  | `advanced_user`  | `/home`, `/categories`, CRUD товаров и категорий |
-| 3  | `administrator`  | Все страницы и весь CRUD                       |
+| 3  | `administrator`  | Все страницы (`/home`, `/categories`, `/users`) и весь CRUD |
+
+После выполнения `python seed_data.py` создаются три тестовых пользователя:
+
+| Логин            | Пароль              | Роль            |
+|------------------|---------------------|-----------------|
+| `ordinary_user`  | `ordinaryuserpass`  | `ordinary_user` |
+| `advanced_user`  | `advanceduserpass`  | `advanced_user` |
+| `admin`          | `adminpass`         | `administrator` |
 
 ---
 
@@ -125,20 +133,24 @@ npm run dev
 Test/
 ├── backend/
 │   ├── app/
-│   │   ├── core/           # config, db, security, dependencies
+│   │   ├── core/           # config, database, security, dependencies
 │   │   ├── modules/        # auth, users, products, categories, exchange_rates, roles
-│   │   ├── seed/           # начальные данные
+│   │   ├── seed/           # вспомогательные сидеры (roles, admin)
 │   │   ├── shared/         # enums, общие утилиты
-│   │   └── main.py         # FastAPI app + middleware логирования
+│   │   └── main.py         # FastAPI app + CORS + middleware логирования
 │   ├── alembic/            # миграции
 │   ├── logs/               # app.log (автосоздаётся)
+│   ├── seed_data.py        # основной сидер (roles, users, categories, products)
 │   └── requirements.txt
 └── frontend/
     ├── src/
-    │   ├── app/            # router, theme, providers
+    │   ├── app/            # router, theme
     │   ├── modules/        # auth, products, categories, users, exchangeRates
-    │   ├── shared/         # api (axios + refresh), utils (logger)
-    │   └── widgets/        # Layout, Header, Sidebar
+    │   ├── pages/          # общие страницы (HomePage)
+    │   ├── shared/         # api (axios + refresh), context (Auth, Toast), ui, utils (logger)
+    │   ├── widgets/        # Layout, Header, Sidebar
+    │   ├── App.tsx
+    │   └── main.tsx
     ├── package.json
     └── vite.config.ts
 ```

@@ -1,8 +1,8 @@
 import { Box, Typography, Fab, Button } from "@mui/material";
 import { Add } from "@mui/icons-material";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { getCategories, createCategory, updateCategory, deleteCategory } from "../api";
+import { useCategories, useCreateCategory, useDeleteCategory, useUpdateCategory } from "../hooks";
 import { CategoriesTable } from "../components/CategoriesTable";
 import { CategoryCreateModal } from "../components/CategoryCreateModal";
 import { CategoryEditModal } from "../components/CategoryEditModal";
@@ -14,43 +14,37 @@ import { Pagination } from "../../../shared/ui/Pagination";
 export default function CategoriesPage() {
   const [searchParams] = useSearchParams();
   const highlightId = searchParams.get("highlight") ? parseInt(searchParams.get("highlight")!) : null;
-  const [items, setItems] = useState<Category[]>([]);
   const [q, setQ] = useState("");
   const [createOpen, setCreateOpen] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState<Category | null>(null);
   const [page, setPage] = useState(1);
-  const [totalPages, setTotalPages] = useState(1);
 
-  const refreshCategories = () => {
-    getCategories(q, page, 8).then((data) => {
-      setItems(data.items);
-      setTotalPages(data.total_pages);
-    });
-  };
+  const categoriesQuery = useCategories(q, page, 8);
+  const createMutation = useCreateCategory();
+  const updateMutation = useUpdateCategory();
+  const deleteMutation = useDeleteCategory();
 
-  useEffect(() => {
-    refreshCategories();
-  }, [q, page]);
+  const items = categoriesQuery.data?.items ?? [];
+  const totalPages = categoriesQuery.data?.total_pages ?? 1;
+
+  const refreshCategories = () => categoriesQuery.refetch();
 
   const handleCreate = async (data: any) => {
-    await createCategory(data);
-    refreshCategories();
+    await createMutation.mutateAsync(data);
     setCreateOpen(false);
   };
 
   const handleEdit = async (data: any) => {
     if (selectedCategory) {
-      await updateCategory(selectedCategory.id, data);
-      refreshCategories();
+      await updateMutation.mutateAsync({ id: selectedCategory.id, data });
     }
   };
 
   const handleDelete = async () => {
     if (selectedCategory) {
-      await deleteCategory(selectedCategory.id);
-      refreshCategories();
+      await deleteMutation.mutateAsync(selectedCategory.id);
       setDeleteOpen(false);
     }
   };
@@ -60,7 +54,7 @@ export default function CategoriesPage() {
       <Typography variant="h4" sx={{ mb: 2 }}>Категории</Typography>
       <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 2, mb: 2 }}>
         <Box sx={{ flex: 1 }}>
-          <ProductFilters value={q} onChange={setQ} label="Поиск по категориям" />
+          <ProductFilters value={q} onChange={setQ} label="Поиск категорий" />
         </Box>
       </Box>
       <CategoriesTable

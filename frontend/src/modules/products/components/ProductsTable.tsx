@@ -1,9 +1,9 @@
 import { Table, TableBody, TableCell, TableHead, TableRow, TableSortLabel, IconButton, Tooltip } from "@mui/material";
 import { Edit, Delete } from "@mui/icons-material";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Product } from "../types";
-import { getUsdRate } from "../../exchangeRates/api";
+import { useUsdRate } from "../../exchangeRates/hooks";
 
 type SortField = "id" | "product_name" | "category_name" | "description" | "price" | "common_note" | "special_note";
 type SortOrder = "asc" | "desc";
@@ -12,20 +12,9 @@ export function ProductsTable({ products, role, onRefresh, onEdit, onDelete }: {
   const navigate = useNavigate();
   const [sortBy, setSortBy] = useState<SortField>("id");
   const [sortOrder, setSortOrder] = useState<SortOrder>("desc");
-  const [usdRate, setUsdRate] = useState<number | null>(null);
+  const { data: usdRateData } = useUsdRate();
+  const usdRate = usdRateData && usdRateData.rate ? usdRateData.rate / usdRateData.scale : null;
   const canViewCategories = role === "admin" || role === "power_user" || role === "administrator" || role === "advanced_user";
-
-  useEffect(() => {
-    getUsdRate().then((data) => {
-      if (data && data.rate) {
-        setUsdRate(data.rate / data.scale);
-      } else {
-        setUsdRate(null);
-      }
-    }).catch(() => {
-      setUsdRate(null);
-    });
-  }, []);
 
   const handleSort = (field: SortField) => {
     if (sortBy === field) {
@@ -120,7 +109,7 @@ export function ProductsTable({ products, role, onRefresh, onEdit, onDelete }: {
               Специальное примечание
             </TableSortLabel>
           </TableCell>
-          <TableCell>Действия</TableCell>
+          <TableCell sx={{ pl: 4 }}>Действия</TableCell>
         </TableRow>
       </TableHead>
       <TableBody>

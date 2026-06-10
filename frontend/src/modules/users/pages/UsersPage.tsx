@@ -1,7 +1,7 @@
 import { Box, Typography, Fab, Button, Popover, FormGroup, FormControlLabel, Checkbox, RadioGroup, Radio } from "@mui/material";
 import { Add } from "@mui/icons-material";
-import { useEffect, useState } from "react";
-import { getUsers, createUser, updateUser, deleteUser, toggleUserBlock } from "../api";
+import { useState } from "react";
+import { useCreateUser, useDeleteUser, useToggleUserBlock, useUpdateUser, useUsers } from "../hooks";
 import { User } from "../types";
 import { UsersTable } from "../components/UsersTable";
 import { UserCreateModal } from "../components/UserCreateModal";
@@ -17,7 +17,6 @@ const ROLE_OPTIONS = [
 ];
 
 export default function UsersPage() {
-  const [users, setUsers] = useState<User[]>([]);
   const [q, setQ] = useState("");
   const [createOpen, setCreateOpen] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
@@ -27,53 +26,48 @@ export default function UsersPage() {
   const [statusFilter, setStatusFilter] = useState<"all" | "active" | "blocked">("all");
   const [roleAnchorEl, setRoleAnchorEl] = useState<null | HTMLElement>(null);
   const [statusAnchorEl, setStatusAnchorEl] = useState<null | HTMLElement>(null);
+  const [page, setPage] = useState(1);
+
+  const usersQuery = useUsers(q, page, 8);
+  const createMutation = useCreateUser();
+  const updateMutation = useUpdateUser();
+  const deleteMutation = useDeleteUser();
+  const toggleBlockMutation = useToggleUserBlock();
+
+  const users: User[] = usersQuery.data?.items ?? [];
+  const totalPages = usersQuery.data?.total_pages ?? 1;
 
   const handleRoleChange = (role: string) => {
     setSelectedRoles((prev) => (prev.includes(role) ? prev.filter((r) => r !== role) : [...prev, role]));
     setPage(1);
   };
 
-  const [page, setPage] = useState(1);
-  const [totalPages, setTotalPages] = useState(1);
-
   const clearRoleFilter = () => {
     setSelectedRoles([]);
     setPage(1);
   };
 
-  const refreshUsers = async () => {
-    const data = await getUsers(q, page, 8);
-    setUsers(data.items);
-    setTotalPages(data.total_pages);
-  };
-
-  useEffect(() => {
-    refreshUsers();
-  }, [q, page]);
+  const refreshUsers = () => usersQuery.refetch();
 
   const handleCreate = async (data: any) => {
-    await createUser(data);
-    refreshUsers();
+    await createMutation.mutateAsync(data);
   };
 
   const handleEdit = async (data: any) => {
     if (selectedUser) {
-      await updateUser(selectedUser.id, data);
-      refreshUsers();
+      await updateMutation.mutateAsync({ id: selectedUser.id, data });
     }
   };
 
   const handleDelete = async () => {
     if (selectedUser) {
-      await deleteUser(selectedUser.id);
-      refreshUsers();
+      await deleteMutation.mutateAsync(selectedUser.id);
       setDeleteOpen(false);
     }
   };
 
   const handleToggleBlock = async (user: User) => {
-    await toggleUserBlock(user.id, !user.is_blocked);
-    refreshUsers();
+    await toggleBlockMutation.mutateAsync({ id: user.id, is_blocked: !user.is_blocked });
   };
 
   const filteredUsers = users.filter((u) => {
@@ -99,10 +93,10 @@ export default function UsersPage() {
               height: 56,
               whiteSpace: "nowrap",
               borderColor: "#00ad37",
-              color: "#00ad37",
+              color: "#00882b",
               backgroundColor: "#fff",
               fontWeight: 600,
-              "&:hover": { borderColor: "#00ad37", backgroundColor: "#f5f5f5" },
+              "&:hover": { borderColor: "#00c43e", backgroundColor: "#f5f5f5" },
             }}
           >
             Фильтр по ролям {selectedRoles.length > 0 && `(${selectedRoles.length})`}
@@ -153,7 +147,7 @@ export default function UsersPage() {
               height: 56,
               whiteSpace: "nowrap",
               borderColor: "#e4e800",
-              color: "#a8aa00",
+              color: "#b9b600",
               backgroundColor: "#fff",
               fontWeight: 600,
               "&:hover": { borderColor: "#e4e800", backgroundColor: "#fffde7" },

@@ -1,8 +1,8 @@
 import { Box, Typography, Fab, Button, Popover, FormGroup, FormControlLabel, Checkbox } from "@mui/material";
 import { Add } from "@mui/icons-material";
-import { useEffect, useState } from "react";
-import { getProducts, createProduct, updateProduct, deleteProduct } from "../api";
-import { getCategories } from "../../categories/api";
+import { useState } from "react";
+import { useCreateProduct, useDeleteProduct, useProducts, useUpdateProduct } from "../hooks";
+import { useCategories } from "../../categories/hooks";
 import { ProductFilters } from "../components/ProductFilters";
 import { ProductsTable } from "../components/ProductsTable";
 import { ProductCreateModal } from "../components/ProductCreateModal";
@@ -11,14 +11,7 @@ import { ProductDeleteModal } from "../components/ProductDeleteModal";
 import { Product } from "../types";
 import { Pagination } from "../../../shared/ui/Pagination";
 
-type Category = {
-  id: number;
-  category_name: string;
-};
-
 export default function ProductsPage({ role }: { role: string | null }) {
-  const [products, setProducts] = useState<Product[]>([]);
-  const [categories, setCategories] = useState<Category[]>([]);
   const [selectedCategories, setSelectedCategories] = useState<number[]>([]);
   const [filterAnchorEl, setFilterAnchorEl] = useState<null | HTMLElement>(null);
   const filterOpen = Boolean(filterAnchorEl);
@@ -27,6 +20,17 @@ export default function ProductsPage({ role }: { role: string | null }) {
   const [editOpen, setEditOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
+  const [page, setPage] = useState(1);
+
+  const productsQuery = useProducts(q, page, 8);
+  const categoriesQuery = useCategories("", 1, 100);
+  const createMutation = useCreateProduct();
+  const updateMutation = useUpdateProduct();
+  const deleteMutation = useDeleteProduct();
+
+  const products: Product[] = productsQuery.data?.items ?? [];
+  const totalPages = productsQuery.data?.total_pages ?? 1;
+  const categories = categoriesQuery.data?.items ?? [];
 
   const handleCategoryChange = (categoryId: number) => {
     setSelectedCategories((prev) =>
@@ -35,42 +39,26 @@ export default function ProductsPage({ role }: { role: string | null }) {
     setPage(1);
   };
 
-  const [page, setPage] = useState(1);
-  const [totalPages, setTotalPages] = useState(1);
-
   const handleClearFilters = () => {
     setSelectedCategories([]);
     setPage(1);
   };
 
-  const refreshProducts = () => {
-    getProducts(q, page, 8).then((data) => {
-      setProducts(data.items);
-      setTotalPages(data.total_pages);
-    });
-  };
-
-  useEffect(() => {
-    refreshProducts();
-    getCategories(q, 1, 100).then((data) => setCategories(data.items));
-  }, [q, page]);
+  const refreshProducts = () => productsQuery.refetch();
 
   const handleCreate = async (data: any) => {
-    await createProduct(data);
-    refreshProducts();
+    await createMutation.mutateAsync(data);
   };
 
   const handleEdit = async (data: any) => {
     if (selectedProduct) {
-      await updateProduct(selectedProduct.id, data);
-      refreshProducts();
+      await updateMutation.mutateAsync({ id: selectedProduct.id, data });
     }
   };
 
   const handleDelete = async () => {
     if (selectedProduct) {
-      await deleteProduct(selectedProduct.id);
-      refreshProducts();
+      await deleteMutation.mutateAsync(selectedProduct.id);
       setDeleteOpen(false);
     }
   };
@@ -84,7 +72,7 @@ export default function ProductsPage({ role }: { role: string | null }) {
       <Typography variant="h4" sx={{ mb: 2 }}>Продукты</Typography>
       <Box sx={{ display: "flex", alignItems: "center", gap: 2, mb: 2, flexWrap: "wrap" }}>
         <Box sx={{ flex: 1, minWidth: 200 }}>
-          <ProductFilters value={q} onChange={setQ} label="Поиск по товарам" />
+          <ProductFilters value={q} onChange={setQ} label="Поиск товаров" />
         </Box>
         <Box sx={{ minWidth: 250 }}>
           <Button
@@ -110,10 +98,15 @@ export default function ProductsPage({ role }: { role: string | null }) {
             open={filterOpen}
             anchorEl={filterAnchorEl}
             onClose={() => setFilterAnchorEl(null)}
-            anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
-            transformOrigin={{ vertical: "top", horizontal: "right" }}
+            anchorOrigin={{ vertical: "bottom", horizontal: "left" }}
+            transformOrigin={{ vertical: "top", horizontal: "left" }}
+            slotProps={{
+              paper: {
+                sx: { width: filterAnchorEl ? filterAnchorEl.clientWidth : undefined },
+              },
+            }}
           >
-            <Box sx={{ p: 2, minWidth: 300, maxHeight: 400, overflow: "auto" }}>
+            <Box sx={{ p: 2, maxHeight: 400, overflow: "auto" }}>
               <Typography sx={{ mb: 1, fontWeight: 600 }}>Выберите категории:</Typography>
               <FormGroup>
                 {categories.map((cat) => (

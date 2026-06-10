@@ -4,7 +4,7 @@ import { Navigate, Route, Routes } from "react-router-dom";
 import CategoriesPage from "../../modules/categories/pages/CategoriesPage";
 import ProductsPage from "../../modules/products/pages/ProductsPage";
 import UsersPage from "../../modules/users/pages/UsersPage";
-import { clearAuth, getAuth } from "../../modules/auth/store";
+import { clearAuth, getAuth, isTokenExpired } from "../../modules/auth/store";
 import { Header } from "../Header";
 import { Sidebar } from "../Sidebar";
 
@@ -14,7 +14,10 @@ export function Layout() {
   const isAdmin = auth.role === "admin" || auth.role === "administrator";
   const isPowerOrAdmin = isAdmin || auth.role === "power_user" || auth.role === "advanced_user";
 
-  if (!auth.token) return <Navigate to="/login" replace />;
+  if (!auth.token || (isTokenExpired(auth.token) && !auth.refreshToken)) {
+    clearAuth();
+    return <Navigate to="/login" replace />;
+  }
 
   return (
     <Box sx={{ display: "flex", flexDirection: "column", height: "100vh", overflow: "hidden" }}>
